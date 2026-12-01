@@ -140,6 +140,13 @@ MOI_ARGS=(
 )
 [[ -f "$ETC_CFG" ]] && MOI_ARGS+=(--override-data-file="$ETC_CFG")
 
+# --override-data-file merges the file's TOP-LEVEL keys into template data.
+# An old-style config-shaped file with a [data] section would expose its keys
+# as .data.* instead of top-level, silently breaking template overrides.
+if [[ -f "$ETC_CFG" ]] && grep -qE '^[[:space:]]*\[data(\.|\])' "$ETC_CFG"; then
+    warn "$ETC_CFG has a [data] section; --override-data-file exposes those keys as .data.*, not top-level. Remove the [data] wrapper."
+fi
+
 sudo --preserve-env=PATH,EDITOR,VISUAL -- \
     chezmoi "$@" \
     "${MOI_ARGS[@]}"

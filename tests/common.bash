@@ -19,12 +19,15 @@ trap 'rm -rf "$WORKDIR"' EXIT
 
 MOCK_BIN="$WORKDIR/mock-bin"
 CHEZETC_DIR="$WORKDIR/chezetc"
-ETC_CFG_FILE="$HOME/.config/chezetc/chezetc.toml"
 
 export HOME="$WORKDIR/home"
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_CACHE_HOME="$HOME/.cache"
 export XDG_DATA_HOME="$HOME/.local/share"
+
+# Must be computed AFTER HOME is overridden, otherwise tests write into the
+# real user's config directory.
+ETC_CFG_FILE="$XDG_CONFIG_HOME/chezetc/chezetc.toml"
 
 #--------------------------------------------------------------------
 # Common setup functions
