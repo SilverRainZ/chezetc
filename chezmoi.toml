@@ -3,6 +3,11 @@
 sourceDir = "$MOI_SRC_DIR"
 destDir = "$MOI_DST_DIR"
 
+# 调用方注入的**顶层**配置键（如 encryption = "age"）。未设置时为空行 ⇒ 配置保持通用。
+# 由 wrapper 在 exec chezetc 前 export ETC_EXTRA_TOPLEVEL（envsubst 在 sudo 之前执行）。
+# ⚠️ 注释里不要写裸的 $ 变量名 —— envsubst 连注释也会替换（2026-12-01 踩过）。
+$ETC_EXTRA_TOPLEVEL
+
 [edit]
 command = "$ETC_DIR/commands/editor"
 
@@ -11,3 +16,7 @@ command = "$ETC_DIR/commands/cd"
 
 [hooks.add.post]
 script = "$ETC_DIR/hooks/post-add-chown.sh"
+
+# 调用方注入的**表段**（如 [git] / [age]）。未设置时为空行 ⇒ 配置保持通用。
+# ⚠️ 只能是表段（`[x]` 开头）—— 顶层键必须走上方那个顶层占位行（TOML 要求顶层键在首个表段之前）。
+$ETC_EXTRA_TABLES

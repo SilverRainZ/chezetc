@@ -117,16 +117,17 @@ Key Differences with Chezmoi
   However, **DO NOT** pass flags such as ``--config``, ``--cache``, etc.,
   to chezetc. Refer to the end of the `chezetc script`_ for a list of denied flags.
 
-- The default configuration is read from ``~/.config/chezetc/chezetc.toml``.
-  Only **TOML** format is supported. Avoid specifying items like ``sourceDir``,
-  ``destDir``, etc. The full deny list is available in the
-  `chezmoi.toml template`_.
+- User template data is read from ``~/.config/chezetc/chezetc.toml`` (if the
+  file exists) and passed to chezmoi as ``--override-data-file``. Only
+  **TOML** format is supported. It supplies template variables and does not
+  override chezetc's own chezmoi configuration.
 
 - By default, chezetc manages ``/etc`` and stores the source files in
   ``~/.local/share/chezetc``, user can customize them via ``$ETC_DST`` and
   ``$ETC_SRC``, see `Configuration`_ for more details.
 
-- The ``chezetc.toml`` file configures the wrapped chezmoi instance.
+- The `chezmoi.toml template`_ is rendered by chezetc into the wrapped
+  chezmoi instance's configuration.
   See `Configuration`_ for configuring chezetc itself.
 
 .. _chezetc script: ./chezetc
@@ -152,11 +153,31 @@ chezetc can be customized by setting environment variables:
 ``$ETC_CFG``
    :default: ``'~/.config/chezetc/chezetc.toml'``
 
-   Overrides chezmoi's ``--config`` flag. Customize the configuration file path by setting this variable.
+   Path to optional user template data. If the file exists, it is passed to
+   chezmoi as ``--override-data-file``. It does not change chezetc's own
+   configuration file path.
+
+   Keys must be at the **top level** of the file. Do not wrap them in a
+   ``[data]`` table, or they will be exposed as ``.data.*`` instead of
+   top-level template variables.
+
+``$ETC_EXTRA_TOPLEVEL``
+   Raw TOML **top-level lines** injected into the generated chezmoi config,
+   before the first table (for example ``encryption = "age"``). Unset means no
+   injection.
+
+``$ETC_EXTRA_TABLES``
+   Raw TOML **table sections** injected at the end of the generated chezmoi
+   config (for example ``[git]`` / ``[age]``). Unset means no injection.
+   Boolean values must be explicit ``true``/``false``; an empty value makes the
+   whole config invalid.
+
+   Both variables are substituted verbatim by ``envsubst``, so only set them
+   from trusted sources.
 
 ``$ETC_MODE``
    :default: ``'CHEZMOI'``
-   :choice: ``['CHEZMOI', 'BASH_COMPLETION', 'ZSH_COMPLETION']``
+   :choice: ``['CHEZMOI', 'BASH_COMPLETION', 'ZSH_COMPLETION', 'VERSION']``
 
    Different modes affect the operating behavior of chezetc:
 
@@ -165,6 +186,7 @@ chezetc can be customized by setting environment variables:
                          see `Shell Completion`_ for more details
    :``ZSH_COMPLETION``: Print Z shell completion code,
                         see `Shell Completion`_ for more details
+   :``VERSION``: Print the chezetc version and exit
 
 ``$ETC_APP``
    :default: ``'chezetc'``
